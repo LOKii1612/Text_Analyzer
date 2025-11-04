@@ -1,0 +1,112 @@
+/* Clean professional styles */
+.main-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.control-section {
+  background: #334155;
+  border: 1px solid #475569;
+}
+
+.mode-button {
+  background: #475569;
+  color: #e2e8f0;
+  border: 1px solid #64748b;
+  transition: all 0.2s ease;
+}
+
+.mode-button:hover {
+  background: #64748b;
+  color: #f1f5f9;
+}
+
+.mode-button.active {
+  background: #3b82f6;
+  color: white;
+  border-color: #2563eb;
+}
+
+.secondary-button {
+  background: #64748b;
+  color: #f1f5f9;
+  border: 1px solid #94a3b8;
+  transition: all 0.2s ease;
+}
+
+.secondary-button:hover {
+  background: #94a3b8;
+  color: white;
+}
+
+.primary-button {
+  background: #3b82f6;
+  color: white;
+  border: 1px solid #2563eb;
+  transition: all 0.2s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.primary-button:disabled {
+  background: #64748b;
+  border-color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.text-input {
+  background: #334155;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.text-input::placeholder {
+  color: #94a3b8;
+}
+
+.result-card {
+  background: #334155;
+  border: 1px solid #475569;
+  border-left: 4px solid #3b82f6;
+}
+
+.error-card {
+  background: #7f1d1d;
+  border: 1px solid #991b1b;
+  border-left: 4px solid #dc2626;
+  color: #fecaca;
+}
+
+.history-card {
+  background: #334155;
+  border: 1px solid #475569;
+  transition: all 0.2s ease;
+}
+
+.history-card:hover {
+  background: #475569;
+  border-color: #64748b;
+}
+
+.badge {
+  background: #475569;
+  color: #e2e8f0;
+  border: 1px solid #64748b;
+}
+
+.badge-primary {
+  background: #3b82f6;
+  color: white;
+  border: 1px solid #2563eb;
+}

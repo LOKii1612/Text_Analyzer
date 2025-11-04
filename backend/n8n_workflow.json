@@ -1,0 +1,174 @@
+{
+  "name": "text_senti",
+  "notes": "Hand-crafted workflow JSON with the exact node expressions and request settings you implemented.",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "text-analyzer",
+        "respond": "usingRespondNode"
+      }
+    },
+    {
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "mode": "manual",
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "text",
+              "value": "={{$json[\"body\"][\"text_to_analyze\"] ?? $json[\"text_to_analyze\"]}}"
+            },
+            {
+              "name": "mode",
+              "value": "{{ ($json[\"body\"][\"mode\"] ?? $json[\"mode\"] ?? \"summary\").toString().trim().toLowerCase() }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "strip_newlines",
+              "value": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "language": "javascript",
+        "jsCode": "const text = $json.text ?? \"\";\nconst mode = ($json.mode ?? \"summary\").toLowerCase();\nconst strip = $json.strip_newlines === true;\n\nlet instruction;\nif (mode === \"sentiment\") {\n  instruction = `Return only one of: Positive, Negative, or Neutral. No extra words. Text: \"${text}\"`;\n} else {\n  instruction = `Summarize the text in one concise sentence. No bullet points. Text: \"${text}\"`;\n}\n\nconst prompt = strip ? instruction.replace(/\\n+/g, ' ') : instruction;\n\nconst payload = {\n  contents: [\n    { role: \"user\", parts: [{ text: prompt }] }\n  ]\n};\n\nconst modeClean = mode.replace(/\\n+/g, '').trim();\nreturn { json: { payload, mode: modeClean } };\n"
+      }
+    },
+    {
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "jsonParameters": true,
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{$env.GEMINI_API_KEY}}"
+            }
+          ]
+        },
+        "bodyParametersJson": "={{$json.payload}}"
+      }
+    },
+    {
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "final_result",
+              "value": "{{\n  const raw = $json?.candidates?.[0]?.content?.parts?.[0]?.text ?? \"\";\n  const mode = ($node[\"Code in JavaScript\"].json?.mode ?? \"summary\").toLowerCase();\n  if (mode === \"sentiment\") {\n    const m = raw.toLowerCase().match(/positive|negative|neutral/);\n    return m ? (m[0][0].toUpperCase() + m[0].slice(1)) : \"Neutral\";\n  } else {\n    return raw.replace(/\\s+/g, \" \").trim();\n  }\n}}"
+            },
+            {
+              "name": "mode",
+              "value": "{{ ($node[\"Code in JavaScript\"].json?.mode ?? \"summary\").replace(/\\n+/g,\"\").trim() }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "parameters": {
+        "responseCode": 200,
+        "responseHeaders": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        "responseMode": "firstEntryJson"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

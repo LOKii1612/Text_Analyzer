@@ -1,0 +1,67 @@
+{
+  "info": {
+    "name": "Text Analyzer Demo",
+    "_postman_id": "demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Sentiment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/webhook-test/text-analyzer",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "webhook-test",
+            "text-analyzer"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text_to_analyze\": \"The delivery was late and I am upset.\",\n  \"mode\": \"sentiment\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/webhook-test/text-analyzer",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "webhook-test",
+            "text-analyzer"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text_to_analyze\": \"The caf\\u00e9 on the corner finally switched to a digital queue, and the morning rush actually feels organized now.\",\n  \"mode\": \"summary\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "https://loki-god6969.app.n8n.cloud"
+    }
+  ]
+}
